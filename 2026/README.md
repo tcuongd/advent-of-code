@@ -2,8 +2,7 @@
 
 ## Toolchain
 
-Rust is installed through `rustup` (from the nix profile). It manages the
-compiler and tools:
+Rust is installed through `rustup`. It manages the compiler and tools:
 
 - `rustc`: the compiler. You rarely call it directly.
 - `cargo`: build tool and package manager. Use this for everything.
@@ -18,8 +17,7 @@ rustup doc --std                      # open the standard library docs offline
 
 ## Project layout
 
-This folder is a single Cargo package (`aoc2026`). Each day is a separate
-binary in `src/bin/`:
+This folder is a single Cargo package (`aoc2026`). Each day is a separate binary in `src/bin/`:
 
 ```
 2026/
@@ -28,8 +26,8 @@ binary in `src/bin/`:
 ├── template.rs         # starting point for a new day
 ├── inputs/             # puzzle inputs, e.g. inputs/day01.txt (gitignored)
 ├── src/bin/
-│   ├── day00.rs        # worked example (2022 day 1 ported from Python)
-│   └── day01.rs        # ...
+│   ├── day00.rs
+│   └── day01.rs
 └── target/             # build output (gitignored)
 ```
 
@@ -40,12 +38,10 @@ file. No registration is needed.
 
 ```sh
 mkdir 2026 && cd 2026
-cargo init --name aoc2026   # a package name can't start with a digit, so --name is needed
+cargo init --name aoc2026
 ```
 
-This creates `Cargo.toml` and `src/main.rs`. Here, `src/main.rs` was replaced
-with `src/bin/` so that each day gets its own binary. Use `cargo new <name>` to
-create a project in a new directory instead.
+This creates `Cargo.toml` and `src/main.rs`. Here, `src/main.rs` was replaced with `src/bin/` so that each day gets its own binary.
 
 ### Starting a new day
 
@@ -54,9 +50,6 @@ cp template.rs src/bin/day01.rs
 # save your puzzle input to inputs/day01.txt
 cargo run --bin day01
 ```
-
-The template reads `inputs/<binary name>.txt` by default, so you don't need to
-edit the path.
 
 ## Compiling and running
 
@@ -74,10 +67,8 @@ cargo clippy                           # lint
 cargo fmt                              # format all files
 ```
 
-The default build is a debug build: it compiles quickly but runs slowly, and it
-panics on integer overflow. If a solution takes too long, try `--release` before
-changing the algorithm. Release builds wrap on overflow silently, so test in
-debug first.
+The default build is a debug build: it compiles quickly but runs slowly, and it panics on integer overflow.
+If a solution takes too long, try `--release` before changing the algorithm. Release builds wrap on overflow silently, so test in debug first.
 
 ## Reading and parsing the input
 
@@ -87,8 +78,7 @@ Puzzle inputs are plain text. Read the whole file into a `String`:
 let input = std::fs::read_to_string("inputs/day01.txt").expect("missing input");
 ```
 
-Then parse it with `str` methods. Most of these return **iterators**, which are
-lazy. Call `.collect()` to build a `Vec` (or another collection) from one.
+Then parse it with `str` methods. Most of these return **iterators**, which are lazy. Call `.collect()` to build a `Vec` (or another collection).
 
 ### Common patterns
 
@@ -146,26 +136,15 @@ let digits: Vec<u32> = line.chars().map(|c| c.to_digit(10).unwrap()).collect();
 
 ### Notes
 
-- **Type annotations.** `parse()` needs to know which type to produce. Either
-  annotate the variable (`let n: u64 = s.parse().unwrap()`) or use the
-  "turbofish" form (`s.parse::<u64>()`).
-- **`&str` vs `String`.** `&str` borrows text that lives somewhere else;
-  `String` owns its text. `split` and `lines` return `&str` slices pointing into
-  `input`, so `input` has to stay alive while you use them. If you need owned
-  copies, use `.to_string()`.
-- **`unwrap()` / `expect("msg")`.** These extract the value from an `Option` or
-  `Result` and crash if it isn't there. That's acceptable here because the
-  input is trusted. In other Rust code you'd use `?` or `match` instead.
-- **Trailing newline.** Input files end with `\n`. `lines()` handles this, but
-  `split('\n')` produces a trailing empty string. Call `.trim()` first if
-  needed.
-- **Integer sizes.** AoC answers often exceed `i32`. Use `i64` or `u64` by
-  default, and `usize` for indexing into a `Vec`.
+- **Type annotations.** `parse()` needs to know which type to produce. Either annotate the variable (`let n: u64 = s.parse().unwrap()`) or use the "turbofish" form (`s.parse::<u64>()`).
+- **`&str` vs `String`.** `&str` borrows text that lives somewhere else; `String` owns its text. `split` and `lines` return `&str` slices pointing into `input`, so `input` has to stay alive while you use them. If you need owned copies, use `.to_string()`.
+- **`unwrap()` / `expect("msg")`.** These extract the value from an `Option` or `Result` and crash if it isn't there. That's acceptable here because the input is trusted. In other Rust code you'd use `?` or `match` instead.
+- **Trailing newline.** Input files end with `\n`. `lines()` handles this, but `split('\n')` produces a trailing empty string. Call `.trim()` first if needed.
+- **Integer sizes.** AoC answers often exceed `i32`. Use `i64` or `u64` by default, and `usize` for indexing into a `Vec`.
 
 ### Testing against the example
 
-Each puzzle includes a small example with a known answer. Put it in a test
-(see `day00.rs`):
+Each puzzle includes a small example with a known answer. Put it in a test (see `day00.rs`):
 
 ```rust
 #[cfg(test)]
@@ -184,26 +163,21 @@ mod tests {
 }
 ```
 
-The `\` after the opening quote skips the first newline, so the example starts
-at the beginning of the string. Run it with `cargo test --bin day01`. You can
-also save the example to a file and run `cargo run --bin day01 -- inputs/day01_example.txt`.
+The `\` after the opening quote skips the first newline, so the example starts at the beginning of the string. Run it with `cargo test --bin day01`. You can also save the example to a file and run `cargo run --bin day01 -- inputs/day01_example.txt`.
 
 ## Adding dependencies
 
 Libraries are called **crates** and come from [crates.io](https://crates.io).
-Add one with:
 
 ```sh
 cargo add itertools
 cargo add regex
 cargo add rayon        # parallel iterators
+
+cargo rm <crate>
 ```
 
-This adds a line under `[dependencies]` in `Cargo.toml`, such as
-`itertools = "0.14"`. The next build downloads and compiles the crate, and
-`Cargo.lock` records the exact version. Remove one with `cargo rm <crate>`.
-
-Then use it in code:
+To import the library:
 
 ```rust
 use itertools::Itertools;
@@ -212,8 +186,7 @@ let pairs = nums.iter().tuple_combinations::<(_, _)>();
 let joined = words.iter().join(",");
 ```
 
-Crate docs are at `https://docs.rs/<crate>`. `cargo doc --open` builds
-documentation for your dependencies locally.
+Crate docs are at `https://docs.rs/<crate>`. `cargo doc --open` builds documentation for your dependencies locally.
 
 Crates that are useful for AoC:
 
@@ -225,9 +198,7 @@ Crates that are useful for AoC:
 | `pathfinding` | ready-made BFS, Dijkstra, A* |
 | `rayon` | `.par_iter()` to brute-force across CPU cores |
 
-The standard library already covers a lot: `HashMap`, `HashSet`, `BTreeMap`,
-`VecDeque` (for BFS), and `BinaryHeap` (for Dijkstra) are all in
-`std::collections`.
+The standard library already covers a lot: `HashMap`, `HashSet`, `BTreeMap`, `VecDeque` (for BFS), and `BinaryHeap` (for Dijkstra) are all in `std::collections`.
 
 ## Producing the answer
 
@@ -239,7 +210,4 @@ println!("Part 2: {answer}");      // variables can go inside the braces
 eprintln!("debug: {data:?}");      // stderr; {:?} prints debug output for Vec, tuples, etc.
 ```
 
-`{:?}` works for any type that has `#[derive(Debug)]`, and `{:#?}`
-pretty-prints it. Use `dbg!(expr)` to print a value along with its file and
-line number, then return the value, so it can be dropped into the middle of an
-expression.
+`{:?}` works for any type that has `#[derive(Debug)]`, and `{:#?}` pretty-prints it. Use `dbg!(expr)` to print a value along with its file and line number plus return the value.
